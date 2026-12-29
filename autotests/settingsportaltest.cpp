@@ -74,7 +74,7 @@ private Q_SLOTS:
     {
         auto globals = KSharedConfig::openConfig();
         globals->group(u"readAll"_s).writeEntry("needsToHave", "oneKey");
-        globals->sync();
+        globals->syncNow();
 
         // QDBusAbstractAdaptor requires a non-null parent, use this, it will explode in error cases
         SettingsPortal portal(this, errorCatcher.catcher());
@@ -111,7 +111,7 @@ private Q_SLOTS:
         auto globals = KSharedConfig::openConfig();
         globals->group(u"Test1"_s).writeEntry("Foo", "Bar");
         globals->group(u"KDECommunity"_s).writeEntry("is", "awesome");
-        globals->sync();
+        globals->syncNow();
 
         SettingsPortal portal(this, errorCatcher.catcher());
 
@@ -128,7 +128,7 @@ private Q_SLOTS:
     {
         auto globals = KSharedConfig::openConfig();
         globals->group(u"General"_s).writeEntry("SettingsPortalTest", "value");
-        globals->sync();
+        globals->syncNow();
 
         SettingsPortal portal(this, errorCatcher.catcher());
 

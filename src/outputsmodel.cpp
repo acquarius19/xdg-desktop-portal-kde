@@ -15,13 +15,17 @@
 #include <QIcon>
 #include <QStandardPaths>
 #include <QTemporaryFile>
+#ifdef HAVE_WAYLAND
 #include <QWaylandClientExtensionTemplate>
+#endif
 
 #include <algorithm>
 #include <ranges>
 
 #include "debug.h"
+#ifdef HAVE_WAYLAND
 #include "qwayland-kde-output-order-v1.h"
+#endif
 
 using namespace Qt::StringLiterals;
 

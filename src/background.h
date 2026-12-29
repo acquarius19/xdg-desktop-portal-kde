@@ -14,13 +14,17 @@
 #include <QDBusObjectPath>
 #include <QSet>
 
+#ifdef HAVE_WAYLAND
 namespace KWayland
 {
 namespace Client
 {
+#ifdef HAVE_WAYLAND
 class PlasmaWindow;
+#endif
 }
 }
+#endif
 
 class KNotification;
 
@@ -60,11 +64,15 @@ Q_SIGNALS:
     void RunningApplicationsChanged();
 
 private:
+#ifdef HAVE_WAYLAND
     void addWindow(KWayland::Client::PlasmaWindow *window);
+#endif
     void setActiveWindow(const QString &appId, bool active);
 
     uint m_notificationCounter = 0;
+#ifdef HAVE_WAYLAND
     QList<KWayland::Client::PlasmaWindow *> m_windows;
+#endif
     QVariantMap m_appStates;
     QSet<QString> m_backgroundAppWarned;
     QDBusContext *const m_context;

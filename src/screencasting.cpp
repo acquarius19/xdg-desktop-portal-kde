@@ -5,13 +5,21 @@
 */
 
 #include "screencasting.h"
+#ifdef HAVE_WAYLAND
 #include "qwayland-zkde-screencast-unstable-v1.h"
+#endif
 #include "screencast.h"
 #include "screencast_debug.h"
 
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/output.h>
+#endif
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/plasmawindowmanagement.h>
+#endif
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/registry.h>
+#endif
 #include <QDebug>
 #include <QRect>
 

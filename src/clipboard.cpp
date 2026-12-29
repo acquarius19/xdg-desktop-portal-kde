@@ -13,9 +13,13 @@
 #include "session.h"
 
 #include <QDBusConnection>
+#ifdef HAVE_WAYLAND
 #include <QWaylandClientExtensionTemplate>
+#endif
 
+#ifdef HAVE_WAYLAND
 #include <qwayland-ext-data-control-v1.h>
+#endif
 
 #include <fcntl.h>
 #include <unistd.h>

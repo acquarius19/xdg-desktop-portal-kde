@@ -17,13 +17,17 @@
 #include <QDBusPendingCall>
 #include <QDBusPendingCallWatcher>
 #include <QLoggingCategory>
+#ifdef HAVE_WAYLAND
 #include <screencast_debug.h>
+#endif
 
 #include <KLocalizedString>
 #include <KService>
 #include <KStatusNotifierItem>
 
+#ifdef HAVE_WAYLAND
 #include "remotedesktopdialog.h"
+#endif
 #include "utils.h"
 #include <QMenu>
 

@@ -144,7 +144,7 @@ QRect SelectionEditor::rect() const
     return d->rect().toRect();
 }
 
-bool SelectionEditor::eventFilter(QObject *watched, QEvent *event)
+bool SelectionEditor::eventFilter(QObject * /*watched*/, QEvent *event)
 {
     switch (event->type()) {
     case QEvent::KeyPress:

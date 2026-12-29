@@ -12,7 +12,7 @@
 using namespace Qt::StringLiterals;
 
 InputCaptureDialog::InputCaptureDialog(const QString &appId,
-                                       InputCapturePortal::Capabilities capabilities,
+                                       [[maybe_unused]] InputCapturePortal::Capabilities capabilities,
                                        InputCapturePortal::PersistMode persistence,
                                        QObject *parent)
     : QuickDialog(parent)

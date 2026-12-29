@@ -13,8 +13,12 @@
 #include "region-select/SelectionEditor.h"
 
 #include <KLocalizedString>
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/plasmawindowmanagement.h>
+#endif
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/plasmawindowmodel.h>
+#endif
 
 #include <QCoreApplication>
 #include <QScreen>

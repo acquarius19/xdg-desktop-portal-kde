@@ -22,8 +22,12 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/plasmawindowmanagement.h>
+#endif
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/plasmawindowmodel.h>
+#endif
 #include <MediaMonitor>
 
 #include <QDBusArgument>

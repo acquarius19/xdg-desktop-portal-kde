@@ -23,8 +23,12 @@ class InhibitPortal;
 class PrintPortal;
 class ScreenshotPortal;
 class SettingsPortal;
+#ifdef HAVE_WAYLAND
 class ScreenCastPortal;
+#endif
+#ifdef HAVE_WAYLAND
 class RemoteDesktopPortal;
+#endif
 class DynamicLauncherPortal;
 
 class DesktopPortal : public QObject, public QDBusContext
@@ -44,8 +48,12 @@ private:
     PrintPortal *const m_print;
     ScreenshotPortal *m_screenshot = nullptr;
     SettingsPortal *const m_settings;
+#ifdef HAVE_WAYLAND
     ScreenCastPortal *m_screenCast = nullptr;
+#endif
+#ifdef HAVE_WAYLAND
     RemoteDesktopPortal *m_remoteDesktop = nullptr;
+#endif
     DynamicLauncherPortal *const m_dynamicLauncher;
     QDBusServiceWatcher m_frontendWatcher;
 };

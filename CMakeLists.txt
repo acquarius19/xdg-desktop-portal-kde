@@ -1,3 +1,4 @@
+option(WITH_PIPEWIRE "Build PipeWire screencast backend" ON)
 cmake_minimum_required(VERSION 3.16)
 
 set(CMAKE_C_STANDARD 99)
@@ -5,6 +6,12 @@ set(CMAKE_C_STANDARD 99)
 set(PROJECT_VERSION "6.8.4")
 
 project(xdg-desktop-portal-kde VERSION ${PROJECT_VERSION})
+
+
+option(WITH_WAYLAND "Build Wayland-specific portal components" ON)
+if(WITH_WAYLAND)
+    add_compile_definitions(HAVE_WAYLAND=1)
+endif()
 
 set(PROJECT_DEP_VERSION "6.8.0")
 set(QT_MIN_VERSION "6.11.0")
@@ -39,13 +46,16 @@ find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
     PrintSupport
     QuickWidgets
     Widgets
-    WaylandClient
     Quick
     QuickControls2
     Qml
     Test
 )
-find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS WaylandClient)
+
+if(WITH_WAYLAND)
+    find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS WaylandClient)
+endif()
+
 
 find_package(Qt6GuiPrivate ${QT_MIN_VERSION} REQUIRED NO_MODULE)
 find_package(Qt6PrintSupportPrivate ${QT_MIN_VERSION} REQUIRED NO_MODULE)
@@ -66,18 +76,22 @@ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED
     Crash
 )
 
-find_package(KWayland ${PROJECT_DEP_VERSION} REQUIRED)
+if(WITH_WAYLAND)
+    find_package(KWayland ${PROJECT_DEP_VERSION} REQUIRED)
+endif()
 
 ecm_find_qmlmodule(org.kde.iconthemes 1.0)
-find_package(Wayland 1.15 REQUIRED COMPONENTS Client)
-find_package(PlasmaWaylandProtocols 1.7.0 REQUIRED)
+if(WITH_WAYLAND)
+    find_package(Wayland 1.15 REQUIRED COMPONENTS Client)
+    find_package(PlasmaWaylandProtocols 1.7.0 REQUIRED)
 
-find_package(WaylandProtocols 1.25)
-set_package_properties(WaylandProtocols PROPERTIES
-    TYPE REQUIRED
-    PURPOSE "Collection of Wayland protocols that add functionality not available in the Wayland core protocol"
-    URL "https://gitlab.freedesktop.org/wayland/wayland-protocols/"
-)
+    find_package(WaylandProtocols 1.25)
+    set_package_properties(WaylandProtocols PROPERTIES
+        TYPE REQUIRED
+        PURPOSE "Collection of Wayland protocols that add functionality not available in the Wayland core protocol"
+        URL "https://gitlab.freedesktop.org/wayland/wayland-protocols/"
+    )
+endif()
 
 find_package(KIOFuse)
 set_package_properties(KIOFuse PROPERTIES
@@ -89,12 +103,14 @@ pkg_check_modules(XKB IMPORTED_TARGET xkbcommon REQUIRED)
 add_feature_info(XKB XKB_FOUND "Required for converting keysyms into keycodes")
 
 
-find_package(KPipeWire)
-set_package_properties(KPipeWire PROPERTIES
-    TYPE REQUIRED
-)
+if(WITH_PIPEWIRE)
+    find_package(KPipeWire)
+    set_package_properties(KPipeWire PROPERTIES
+        TYPE REQUIRED
+    )
 
-pkg_check_modules(PipeWire REQUIRED IMPORTED_TARGET libpipewire-0.3>=1.0.9)
+    pkg_check_modules(PipeWire REQUIRED IMPORTED_TARGET libpipewire-0.3>=1.0.9)
+endif()
 
 ecm_setup_version(${PROJECT_VERSION}
     VARIABLE_PREFIX XDPK
@@ -105,6 +121,9 @@ ecm_set_disabled_deprecation_versions(QT 5.15.0
 )
 
 add_subdirectory(data)
+if(WITH_PIPEWIRE)
+    add_compile_definitions(HAVE_PIPEWIRE=1)
+endif()
 add_subdirectory(src)
 add_subdirectory(autotests)
 
@@ -116,3 +135,4 @@ kde_configure_git_pre_commit_hook(CHECKS CLANG_FORMAT)
 ki18n_install(po)
 
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)
+

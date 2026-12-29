@@ -217,7 +217,7 @@ public:
         : SettingsModule(parent)
     {
         qDBusRegisterMetaType<AccentColorArray>();
-        connect(qGuiApp, &QGuiApplication::paletteChanged, this, &FdoAppearanceSettings::onPaletteChanged);
+        qGuiApp->installEventFilter(this);
 
         m_kdeglobalsWatcher = KConfigWatcher::create(KSharedConfig::openConfig(u"kdeglobals"_s));
         connect(m_kdeglobalsWatcher.get(), &KConfigWatcher::configChanged, this, &FdoAppearanceSettings::kdeglobalsChanged);

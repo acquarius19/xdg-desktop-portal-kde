@@ -1,3 +1,4 @@
+#include <QGuiApplication>
 /*
  * SPDX-FileCopyrightText: 2018 Alexander Volkov <a.volkov@rusbitech.ru>
  *
@@ -6,7 +7,9 @@
 
 #include "utils.h"
 
+#ifdef HAVE_WAYLAND
 #include "waylandintegration.h"
+#endif
 
 #include <KLocalizedString>
 #include <KWindowSystem>

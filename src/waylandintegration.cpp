@@ -10,7 +10,9 @@
 #include "waylandintegration.h"
 #include "screencast.h"
 #include "screencasting.h"
+#ifdef HAVE_WAYLAND
 #include "wayland-wayland-client-protocol.h"
+#endif
 #include "waylandintegration_debug.h"
 #include "waylandintegration_p.h"
 
@@ -26,17 +28,31 @@
 #include <QScreen>
 #include <QThread>
 #include <QTimer>
+#ifdef HAVE_WAYLAND
 #include <QWaylandClientExtensionTemplate>
+#endif
 
 #include <KLocalizedString>
 
 // KWayland
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/connection_thread.h>
+#endif
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/event_queue.h>
+#endif
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/plasmawindowmanagement.h>
+#endif
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/plasmawindowmodel.h>
+#endif
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/registry.h>
+#endif
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/surface.h>
+#endif
 
 #include <waylandintegration_debug.h>
 

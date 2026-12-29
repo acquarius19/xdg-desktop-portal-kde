@@ -37,7 +37,14 @@ MobileFileDialog::MobileFileDialog(QObject *parent)
 
     Q_INIT_RESOURCE(filepicker);
 
+    #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QT_WARNING_PUSH
+    QT_WARNING_DISABLE_DEPRECATED
+#endif
     auto *i18nContext = new KLocalizedContext(m_engine);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QT_WARNING_POP
+#endif
     i18nContext->setTranslationDomain(QStringLiteral(TRANSLATION_DOMAIN));
     m_engine->rootContext()->setContextObject(i18nContext);
 

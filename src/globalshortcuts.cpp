@@ -377,6 +377,8 @@ GlobalShortcutsSession::GlobalShortcutsSession(QObject *parent, const QString &a
                     }
                 }
             });
+    QT_WARNING_PUSH
+    QT_WARNING_DISABLE_DEPRECATED
     connect(m_component,
             &KGlobalAccelComponentInterface::globalShortcutPressed,
             this,
@@ -397,6 +399,7 @@ GlobalShortcutsSession::GlobalShortcutsSession(QObject *parent, const QString &a
 
                 Q_EMIT shortcutDeactivated(actionUnique, timestamp);
             });
+    QT_WARNING_POP
 }
 
 GlobalShortcutsSession::~GlobalShortcutsSession() = default;

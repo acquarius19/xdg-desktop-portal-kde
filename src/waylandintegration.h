@@ -17,8 +17,12 @@
 #include <QSize>
 #include <QVariant>
 
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/output.h>
+#endif
+#ifdef HAVE_PIPEWIRE
 #include <screencasting.h>
+#endif
 
 namespace KWayland
 {

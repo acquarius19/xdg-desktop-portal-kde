@@ -303,15 +303,17 @@ qt_add_dbus_interface(xdg_desktop_portal_kde_SRCS org.kde.KWin.VirtualKeyboard.x
 
 qt_add_dbus_adaptor(xdg_desktop_portal_kde_SRCS org.freedesktop.impl.portal.Session.xml session.h Session)
 
-qt6_generate_wayland_protocol_client_sources(xdg-desktop-portal-kde-internal
-    PRIVATE_CODE
-    FILES
-        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/zkde-screencast-unstable-v1.xml
-        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/fake-input.xml
-        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-output-order-v1.xml
-        ${Wayland_DATADIR}/wayland.xml
-        ${WaylandProtocols_DATADIR}/staging/ext-data-control/ext-data-control-v1.xml
-)
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(xdg-desktop-portal-kde-internal
+        PRIVATE_CODE
+        FILES
+            ${PLASMA_WAYLAND_PROTOCOLS_DIR}/zkde-screencast-unstable-v1.xml
+            ${PLASMA_WAYLAND_PROTOCOLS_DIR}/fake-input.xml
+            ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-output-order-v1.xml
+            ${Wayland_DATADIR}/wayland.xml
+            ${WaylandProtocols_DATADIR}/staging/ext-data-control/ext-data-control-v1.xml
+    )
+endif()
 
 
 set_source_files_properties(../data/org.freedesktop.Accounts.User.xml PROPERTIES NO_NAMESPACE TRUE)
@@ -328,6 +330,28 @@ qt_add_dbus_interface(xdg_desktop_portal_kde_SRCS ../data/org.freedesktop.Applic
 set_source_files_properties(../data/org.freedesktop.impl.portal.PermissionStore.xml PROPERTIES NO_NAMESPACE TRUE INCLUDE "dbushelpers.h")
 qt_add_dbus_interface(xdg_desktop_portal_kde_SRCS ../data/org.freedesktop.impl.portal.PermissionStore.xml permission_store)
 
+# --- modular WITH_WAYLAND=OFF SRCS filter ---
+if(NOT WITH_WAYLAND)
+    list(REMOVE_ITEM xdg_desktop_portal_kde_SRCS
+                clipboard.cpp
+                clipboard.h
+                outputsmodel.cpp
+                outputsmodel.h
+                screencast.cpp
+                screencast.h
+                screencasting.cpp
+                screencasting.h
+                screenchooserdialog.cpp
+                screenchooserdialog.h
+                waylandintegration.cpp
+                waylandintegration_p.h
+        remotedesktop.cpp
+        remotedesktop.h
+        remotedesktopdialog.cpp
+        remotedesktopdialog.h
+        waylandintegration.h
+    )
+endif()
 target_sources(xdg-desktop-portal-kde-internal PRIVATE ${xdg_desktop_portal_kde_SRCS})
 
 target_link_libraries(xdg-desktop-portal-kde-internal
@@ -339,7 +363,6 @@ PUBLIC
     Qt::PrintSupport
     Qt::QuickWidgets
     Qt::Widgets
-    Qt::WaylandClient
     KF6::CoreAddons
     KF6::ConfigCore
     KF6::ConfigGui
@@ -349,18 +372,28 @@ PUBLIC
     KF6::KIOFileWidgets
     KF6::Notifications
     KF6::Service
-    Plasma::KWaylandClient
     KF6::WidgetsAddons
     KF6::WindowSystem
     KF6::IconThemes
     KF6::StatusNotifierItem
     KirigamiFilepicker
-    Wayland::Client
     PkgConfig::XKB
-    K::KPipeWireMonitor
-    PkgConfig::PipeWire
 )
 target_link_libraries(xdg-desktop-portal-kde-internal PRIVATE Qt::PrintSupportPrivate Qt::GuiPrivate)
+if(WITH_WAYLAND)
+    target_link_libraries(xdg-desktop-portal-kde-internal PRIVATE
+        Qt::WaylandClient
+        Plasma::KWaylandClient
+        Wayland::Client
+    )
+endif()
+if(WITH_PIPEWIRE)
+    target_compile_definitions(xdg-desktop-portal-kde-internal PRIVATE HAVE_PIPEWIRE=1)
+    target_link_libraries(xdg-desktop-portal-kde-internal PRIVATE
+        K::KPipeWireMonitor
+        PkgConfig::PipeWire
+    )
+endif()
 
 add_executable(xdg-desktop-portal-kde xdg-desktop-portal-kde.cpp)
 target_link_libraries(xdg-desktop-portal-kde xdg-desktop-portal-kde-internal xdg-desktop-portal-kde-internalplugin Qt::Widgets Qt::DBus KF6::CoreAddons KF6::Crash KF6::I18n)

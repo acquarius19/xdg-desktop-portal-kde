@@ -9,7 +9,9 @@
 #include "background_debug.h"
 #include "dbushelpers.h"
 #include "ksharedconfig.h"
+#ifdef HAVE_WAYLAND
 #include "waylandintegration.h"
+#endif
 
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -29,7 +31,9 @@
 #include <KService>
 #include <KShell>
 
+#ifdef HAVE_WAYLAND
 #include <KWayland/Client/plasmawindowmanagement.h>
+#endif
 
 using namespace Qt::StringLiterals;
 
@@ -37,6 +41,7 @@ BackgroundPortal::BackgroundPortal(QObject *parent, QDBusContext *context)
     : QDBusAbstractAdaptor(parent)
     , m_context(context)
 {
+#ifdef HAVE_WAYLAND
     connect(WaylandIntegration::waylandIntegration(), &WaylandIntegration::WaylandIntegration::plasmaWindowManagementInitialized, this, [this]() {
         connect(WaylandIntegration::plasmaWindowManagement(),
                 &KWayland::Client::PlasmaWindowManagement::windowCreated,
@@ -50,6 +55,7 @@ BackgroundPortal::BackgroundPortal(QObject *parent, QDBusContext *context)
             addWindow(window);
         }
     });
+#endif
 }
 
 BackgroundPortal::~BackgroundPortal()
@@ -71,12 +77,14 @@ uint BackgroundPortal::NotifyBackground(const QDBusObjectPath &handle, const QSt
     qCDebug(XdgDesktopPortalKdeBackground) << "    app_id: " << app_id;
     qCDebug(XdgDesktopPortalKdeBackground) << "    name: " << name;
 
+#ifdef HAVE_WAYLAND
     // If KWayland::Client::PlasmaWindowManagement hasn't been created, we would be notified about every
     // application, which is not what we want. This will be mostly happening on X11 session.
     if (!WaylandIntegration::plasmaWindowManagement()) {
         results.insert(QStringLiteral("result"), static_cast<uint>(BackgroundPortal::AllowOnce));
         return PortalResponse::Success;
     }
+#endif
 
     QDBusMessage message = m_context->message();
     auto allow = [message]() {
@@ -233,6 +241,7 @@ bool BackgroundPortal::EnableAutostart(const QString &app_id, bool enable, const
     return true;
 }
 
+#ifdef HAVE_WAYLAND
 QString lookUpAppId(KWayland::Client::PlasmaWindow *window)
 {
     const QString flatpakInfoPath = u"/proc/"_s + QString::number(window->pid()) + u"/root/.flatpak-info"_s;
@@ -265,6 +274,7 @@ void BackgroundPortal::addWindow(KWayland::Client::PlasmaWindow *window)
 
     Q_EMIT RunningApplicationsChanged();
 }
+#endif
 
 void BackgroundPortal::setActiveWindow(const QString &appId, bool active)
 {
